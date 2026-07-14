@@ -75,8 +75,9 @@ def test_find_ffmpeg_searches_bundled_first(tmp_path: Path) -> None:
 def test_find_ffmpeg_falls_back_to_path(tmp_path: Path) -> None:
     fake = tmp_path / "ffmpeg"
     fake.write_bytes(b"")
-    with patch("videosplitter.utils.ffmpeg.shutil.which", return_value=str(fake)):
-        path = find_ffmpeg()
+    with patch("videosplitter.utils.ffmpeg._candidate_paths", return_value=[]):
+        with patch("videosplitter.utils.ffmpeg.shutil.which", return_value=str(fake)):
+            path = find_ffmpeg()
     assert Path(path) == fake
 
 

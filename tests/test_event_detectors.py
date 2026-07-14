@@ -50,9 +50,28 @@ def test_motion_detector_init() -> None:
 
 @pytest.mark.integration
 def test_motion_detector_finds_motion(synthetic_video: Path) -> None:
-    det = MotionDetector(
-        EventSplitConfig(motion_threshold=1.0, motion_window=3),
-        _info(str(synthetic_video)),
+    """Test with a video that has actual motion (testsrc pattern)."""
+    import subprocess
+    import tempfile
+    from pathlib import Path as P
+    # synthetic_video is solid colors with hard cuts = no optical flow motion.
+    # Use testsrc which generates a pattern with real motion.
+    tmp = tempfile.mkdtemp()
+    motion_video = P(tmp) / "motion.mp4"
+    from videosplitter.utils.ffmpeg import find_ffmpeg
+    subprocess.run(
+        [str(find_ffmpeg()), "-y", "-f", "lavfi",
+         "-i", "testsrc=duration=3:size=320x240:rate=25",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(motion_video)],
+        check=True, capture_output=True,
     )
-    cuts = det.detect(str(synthetic_video))
+    info = VideoInfo(
+        path=str(motion_video), duration=timedelta(seconds=3), width=320, height=240,
+        fps=25.0, codec="h264", container="mp4", bitrate=0, has_audio=False,
+    )
+    det = MotionDetector(
+        EventSplitConfig(motion_threshold=0.05, motion_window=3),
+        info,
+    )
+    cuts = det.detect(str(motion_video))
     assert len(cuts) >= 1

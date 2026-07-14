@@ -30,6 +30,11 @@ videosplitter/python/
 videosplitter/build/
 videosplitter/dist/
 
+# Bundled binaries (large, download separately)
+thirdparty/*.exe
+thirdparty/ffmpeg
+thirdparty/ffprobe
+
 # Test artifacts
 tests/artifacts/
 *.mp4

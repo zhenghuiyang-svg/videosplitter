@@ -54,6 +54,5 @@ def test_build_scripts_present() -> None:
 def test_thirdparty_dir_exists() -> None:
     p = PROJECT_ROOT / "thirdparty"
     assert p.is_dir()
-    text = p.read_text(encoding="utf-8") if any(p.iterdir()) else ""
     # Don't require ffmpeg binaries in tests, but the dir should be present.
     assert p.exists()

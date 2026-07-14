@@ -18,10 +18,10 @@ def iter_frames_sized(
 ) -> Iterator[np.ndarray]:
     """Yield decoded frames as BGR numpy arrays. Requires known width/height."""
     frame_size = width * height * 3
-    args: list[str] = []
+    args: list[str] = ["-i", path]
     if fps is not None:
         args.extend(["-vf", f"fps={fps}"])
-    args.extend(["-i", path, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"])
+    args.extend(["-f", "rawvideo", "-pix_fmt", "bgr24", "-"])
     proc = subprocess.Popen(  # noqa: S603
         [str(find_ffmpeg()), "-hide_banner", "-loglevel", "error", *args],
         stdout=subprocess.PIPE,

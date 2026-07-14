@@ -9,15 +9,26 @@ from pathlib import Path
 import pytest
 
 
-def _has_ffmpeg() -> bool:
-    return shutil.which("ffmpeg") is not None
+def _find_ffmpeg() -> str | None:
+    """Find ffmpeg: first on PATH, then in project thirdparty/."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    # Check bundled thirdparty/
+    project_root = Path(__file__).resolve().parent.parent
+    for name in ("ffmpeg.exe", "ffmpeg"):
+        candidate = project_root / "thirdparty" / name
+        if candidate.is_file():
+            return str(candidate)
+    return None
 
 
 @pytest.fixture(scope="session")
 def ffmpeg_binary() -> str:
-    if not _has_ffmpeg():
-        pytest.skip("ffmpeg not on PATH; integration tests skipped")
-    return shutil.which("ffmpeg")  # type: ignore[return-value]
+    path = _find_ffmpeg()
+    if not path:
+        pytest.skip("ffmpeg not found on PATH or in thirdparty/; integration tests skipped")
+    return path
 
 
 @pytest.fixture()
