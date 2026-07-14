@@ -128,7 +128,7 @@ def test_face_track_serialization() -> None:
         first_seen_box=(10, 20, 100, 120),
     )
     data = track.model_dump()
-    assert data["first_seen_box"] == [10, 20, 100, 120]
+    assert data["first_seen_box"] == (10, 20, 100, 120)
 
 
 def test_text_region_serialization() -> None:
