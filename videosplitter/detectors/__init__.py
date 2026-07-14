@@ -1,0 +1,1 @@
+"""Detector base classes and registry."""
