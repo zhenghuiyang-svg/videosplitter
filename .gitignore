@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Build outputs
+videosplitter/_internal/
+videosplitter/python/
+videosplitter/build/
+videosplitter/dist/
+
+# Test artifacts
+tests/artifacts/
+*.mp4
+!docs/**/*.mp4
+
+# OS
+.DS_Store
+Thumbs.db
