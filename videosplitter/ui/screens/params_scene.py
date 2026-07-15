@@ -7,15 +7,19 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Select, Static
 
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 
-_DETECTORS = [
-    ("ContentDetector (hard cuts)", "content"),
-    ("ThresholdDetector (fades)", "threshold"),
-    ("Wipe/Slide (optical flow)", "wipe_slide"),
-    ("Dissolve (bell-curve)", "dissolve"),
-    ("TransNetV2 (deep learning)", "transnetv2"),
-]
+
+def _detector_options() -> list[tuple[str, str]]:
+    """Return (label, value) pairs for the detector Select, translated."""
+    return [
+        (t("params_scene.det_content"), "content"),
+        (t("params_scene.det_threshold"), "threshold"),
+        (t("params_scene.det_wipe_slide"), "wipe_slide"),
+        (t("params_scene.det_dissolve"), "dissolve"),
+        (t("params_scene.det_transnetv2"), "transnetv2"),
+    ]
 
 
 class ParamsSceneScreen(Screen[None]):
@@ -27,19 +31,19 @@ class ParamsSceneScreen(Screen[None]):
 
     def compose(self) -> ComposeResult:
         cfg = self.state.scene_config
-        yield Static("Step 3 of 6 - Scene-mode parameters", id="title")
+        yield Static(t("params_scene.title"), id="title")
         with Horizontal(classes="form-row"):
-            yield Label("Detector:")
-            yield Select(options=_DETECTORS, value=cfg.detector, id="detector")
+            yield Label(t("params_scene.detector"))
+            yield Select(options=_detector_options(), value=cfg.detector, id="detector")
         with Horizontal(classes="form-row"):
-            yield Label("Threshold:")
+            yield Label(t("params_scene.threshold"))
             yield Input(value=str(cfg.threshold), id="threshold")
         with Horizontal(classes="form-row"):
-            yield Label("Min scene length (s):")
+            yield Label(t("params_scene.min_scene_length"))
             yield Input(value=str(cfg.min_scene_length), id="min-len")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Next", id="next", variant="primary")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("common.next"), id="next", variant="primary")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:  # type: ignore[override]
         if event.button.id == "back":
@@ -61,4 +65,5 @@ class ParamsSceneScreen(Screen[None]):
 
     def action_next(self) -> None:
         from videosplitter.ui.screens.output_config import OutputConfigScreen
+
         self.app.push_screen(OutputConfigScreen(self.state))

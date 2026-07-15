@@ -7,6 +7,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Button, Checkbox, Input, Label, Static
 
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 
 
@@ -19,19 +20,19 @@ class ParamsTimeScreen(Screen[None]):
 
     def compose(self) -> ComposeResult:
         cfg = self.state.time_config
-        yield Static("Step 3 of 6 - Time-mode parameters", id="title")
+        yield Static(t("params_time.title"), id="title")
         with Horizontal(classes="form-row"):
-            yield Label("Segment duration (s):")
+            yield Label(t("params_time.segment_duration"))
             yield Input(value=str(cfg.segment_duration), id="seg-dur")
         with Horizontal(classes="form-row"):
-            yield Label("Min segment duration (s):")
+            yield Label(t("params_time.min_segment_duration"))
             yield Input(value=str(cfg.min_segment_duration), id="min-seg")
         with Horizontal(classes="form-row"):
-            yield Label("Align to keyframes:")
+            yield Label(t("params_time.align_keyframes"))
             yield Checkbox(value=cfg.align_to_keyframes, id="align-kf")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Next", id="next", variant="primary")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("common.next"), id="next", variant="primary")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:  # type: ignore[override]
         if event.button.id == "back":
@@ -53,4 +54,5 @@ class ParamsTimeScreen(Screen[None]):
 
     def action_next(self) -> None:
         from videosplitter.ui.screens.output_config import OutputConfigScreen
+
         self.app.push_screen(OutputConfigScreen(self.state))

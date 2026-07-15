@@ -8,6 +8,7 @@ from textual.screen import Screen
 from textual.widgets import Button, RadioButton, RadioSet, Static
 
 from videosplitter.models import SplitMode
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 
 
@@ -19,16 +20,16 @@ class ModeSelectScreen(Screen[None]):
         self.state = state
 
     def compose(self) -> ComposeResult:
-        yield Static("Step 2 of 6 - Choose a split mode", id="title")
+        yield Static(t("mode.title"), id="title")
         with Vertical(id="form"):
             with RadioSet(id="mode-set"):
-                yield RadioButton("Time - cut every N seconds", id="mode-time", value=True)
-                yield RadioButton("Scene - detect scene transitions", id="mode-scene")
-                yield RadioButton("Event - detect content events (speech, face, text, motion)", id="mode-event")
-                yield RadioButton("Keyframe - split at I-frames (no re-encoding)", id="mode-keyframe")
+                yield RadioButton(t("mode.time"), id="mode-time", value=True)
+                yield RadioButton(t("mode.scene"), id="mode-scene")
+                yield RadioButton(t("mode.event"), id="mode-event")
+                yield RadioButton(t("mode.keyframe"), id="mode-keyframe")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Next", id="next", variant="primary")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("common.next"), id="next", variant="primary")
 
     def on_mount(self) -> None:
         rs = self.query_one(RadioSet)
@@ -62,6 +63,7 @@ class ModeSelectScreen(Screen[None]):
         from videosplitter.ui.screens.params_scene import ParamsSceneScreen
         from videosplitter.ui.screens.params_event import ParamsEventScreen
         from videosplitter.ui.screens.params_keyframe import ParamsKeyframeScreen
+
         target = {
             SplitMode.TIME: ParamsTimeScreen,
             SplitMode.SCENE: ParamsSceneScreen,

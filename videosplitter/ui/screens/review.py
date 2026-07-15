@@ -8,6 +8,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Button, Static
 
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 
 
@@ -19,28 +20,28 @@ class ReviewScreen(Screen[None]):
         self.state = state
 
     def compose(self) -> ComposeResult:
-        yield Static("Step 5 of 6 - Review", id="title")
+        yield Static(t("review.title"), id="title")
         yield Static(self._summary(), id="summary")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Run", id="run", variant="success")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("review.run"), id="run", variant="success")
 
     def _summary(self) -> Text:
         s = self.state
-        t = Text()
-        t.append("Source\n", style="bold")
+        text = Text()
+        text.append(f"{t('review.source')}\n", style="bold")
         if s.source_info is not None:
-            t.append(f"  {s.source_info.path}\n")
-            t.append(f"  duration={s.source_info.duration}, {s.source_info.width}x{s.source_info.height}\n")
+            text.append(f"  {s.source_info.path}\n")
+            text.append(f"  duration={s.source_info.duration}, {s.source_info.width}x{s.source_info.height}\n")
         else:
-            t.append("  (none)\n", style="dim")
-        t.append("\nMode\n", style="bold")
-        t.append(f"  {s.mode.value}\n")
-        t.append("\nActive config\n", style="bold")
-        t.append(f"  {s.active_config().model_dump()}\n")
-        t.append("\nOutput\n", style="bold")
-        t.append(f"  {s.output_config.model_dump()}\n")
-        return t
+            text.append(f"  {t('review.none')}\n", style="dim")
+        text.append(f"\n{t('review.mode')}\n", style="bold")
+        text.append(f"  {s.mode.value}\n")
+        text.append(f"\n{t('review.active_config')}\n", style="bold")
+        text.append(f"  {s.active_config().model_dump()}\n")
+        text.append(f"\n{t('review.output')}\n", style="bold")
+        text.append(f"  {s.output_config.model_dump()}\n")
+        return text
 
     def on_button_pressed(self, event: Button.Pressed) -> None:  # type: ignore[override]
         if event.button.id == "back":
@@ -53,4 +54,5 @@ class ReviewScreen(Screen[None]):
 
     def action_next(self) -> None:
         from videosplitter.ui.screens.progress import ProgressScreen
+
         self.app.push_screen(ProgressScreen(self.state))

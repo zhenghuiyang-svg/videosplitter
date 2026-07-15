@@ -7,6 +7,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Button, Checkbox, Input, Label, Static
 
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 
 
@@ -19,26 +20,26 @@ class ParamsEventScreen(Screen[None]):
 
     def compose(self) -> ComposeResult:
         cfg = self.state.event_config
-        yield Static("Step 3 of 6 - Event-mode parameters", id="title")
+        yield Static(t("params_event.title"), id="title")
         with Vertical(id="form"):
             with Horizontal(classes="form-row"):
-                yield Label("Event types:")
-                yield Checkbox("Speech", value="speech" in cfg.event_types, id="et-speech")
-                yield Checkbox("Face", value="face" in cfg.event_types, id="et-face")
-                yield Checkbox("Text", value="text" in cfg.event_types, id="et-text")
-                yield Checkbox("Motion", value="motion" in cfg.event_types, id="et-motion")
+                yield Label(t("params_event.event_types"))
+                yield Checkbox(t("params_event.speech"), value="speech" in cfg.event_types, id="et-speech")
+                yield Checkbox(t("params_event.face"), value="face" in cfg.event_types, id="et-face")
+                yield Checkbox(t("params_event.text"), value="text" in cfg.event_types, id="et-text")
+                yield Checkbox(t("params_event.motion"), value="motion" in cfg.event_types, id="et-motion")
             with Horizontal(classes="form-row"):
-                yield Label("Min event duration (s):")
+                yield Label(t("params_event.min_duration"))
                 yield Input(value=str(cfg.min_event_duration), id="min-dur")
             with Horizontal(classes="form-row"):
-                yield Label("Merge gap (s):")
+                yield Label(t("params_event.merge_gap"))
                 yield Input(value=str(cfg.merge_gap), id="merge-gap")
             with Horizontal(classes="form-row"):
-                yield Label("Whisper model:")
+                yield Label(t("params_event.whisper_model"))
                 yield Input(value=cfg.speech_model, id="whisper")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Next", id="next", variant="primary")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("common.next"), id="next", variant="primary")
 
     def _save(self) -> None:
         types: list[str] = []
@@ -66,4 +67,5 @@ class ParamsEventScreen(Screen[None]):
 
     def action_next(self) -> None:
         from videosplitter.ui.screens.output_config import OutputConfigScreen
+
         self.app.push_screen(OutputConfigScreen(self.state))

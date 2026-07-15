@@ -12,6 +12,7 @@ from textual.widgets import Button, ProgressBar, Static
 from videosplitter.engines import get_splitter
 from videosplitter.io.metadata_writer import write_split_metadata
 from videosplitter.io.video_writer import split_segment, write_thumbnail
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 from videosplitter.utils.logging import get_logger
 
@@ -26,12 +27,12 @@ class ProgressScreen(Screen[None]):
         self.state = state
 
     def compose(self) -> ComposeResult:
-        yield Static("Step 6 of 6 - Running", id="title")
+        yield Static(t("progress.title"), id="title")
         with Vertical(id="form"):
-            yield Static("Initializing...", id="status")
+            yield Static(t("progress.initializing"), id="status")
             yield ProgressBar(total=100, show_eta=False, id="progress")
         with Horizontal(id="nav"):
-            yield Button("Quit", id="quit", variant="error")
+            yield Button(t("common.quit"), id="quit", variant="error")
 
     def on_mount(self) -> None:
         self.run_worker(self._run(), exclusive=True)
@@ -42,16 +43,16 @@ class ProgressScreen(Screen[None]):
         progress = self.query_one("#progress", ProgressBar)
         try:
             if s.source_info is None:
-                status.update("No source loaded.")
+                status.update(t("progress.no_source"))
                 return
-            status.update("Detecting boundaries...")
+            status.update(t("progress.detecting"))
             progress.update(progress=5)
             splitter = get_splitter(
                 s.mode, s.active_config(), s.source_info, output_config=s.output_config
             )
             meta = splitter.split(s.source_path)
             progress.update(progress=30)
-            status.update(f"Found {len(meta.segments)} segments. Writing files...")
+            status.update(t("progress.found_segments", count=len(meta.segments)))
             base = s.base_name()
             ext = Path(s.source_path).suffix or ".mp4"
             out_dir = s.output_config.output_dir
@@ -78,10 +79,10 @@ class ProgressScreen(Screen[None]):
             if s.output_config.write_metadata:
                 write_split_metadata(meta, out_dir, base, output_config=s.output_config)
             progress.update(progress=100)
-            status.update(f"Done. {len(meta.segments)} segments in {out_dir}")
+            status.update(t("progress.done", count=len(meta.segments), dir=out_dir))
         except Exception as exc:
             log.exception("split job failed")
-            status.update(f"Error: {exc}")
+            status.update(t("progress.error", error=exc))
             progress.update(progress=0)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:  # type: ignore[override]

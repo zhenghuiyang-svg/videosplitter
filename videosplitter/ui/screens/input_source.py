@@ -7,6 +7,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Button, Input, Label, Static
 
+from videosplitter.ui.i18n import t
 from videosplitter.ui.wizard_state import WizardState
 from videosplitter.ui.widgets.video_info_panel import VideoInfoPanel
 from videosplitter.utils.ffmpeg import get_video_info
@@ -24,16 +25,16 @@ class InputSourceScreen(Screen[None]):
         self.state = state
 
     def compose(self) -> ComposeResult:
-        yield Static("Step 1 of 6 - Choose a video", id="title")
+        yield Static(t("input.title"), id="title")
         with Horizontal(classes="form-row"):
-            yield Label("File path or URL:")
-            yield Input(placeholder="/path/to/video.mp4 or https://...", id="source-input")
+            yield Label(t("input.label"))
+            yield Input(placeholder=t("input.placeholder"), id="source-input")
         yield Static("", id="source-error", classes="error")
         yield VideoInfoPanel(id="info-panel")
         with Horizontal(id="nav"):
-            yield Button("Back", id="back")
-            yield Button("Load", id="load", variant="primary")
-            yield Button("Next", id="next", variant="success")
+            yield Button(t("common.back"), id="back")
+            yield Button(t("input.load"), id="load", variant="primary")
+            yield Button(t("common.next"), id="next", variant="success")
 
     def on_mount(self) -> None:
         if self.state.source_path:
@@ -43,16 +44,17 @@ class InputSourceScreen(Screen[None]):
         src = self.query_one("#source-input", Input).value.strip()
         err = self.query_one("#source-error", Static)
         if not src:
-            err.update("Please enter a path or URL.")
+            err.update(t("input.no_source"))
             return
         try:
             if src.startswith("http://") or src.startswith("https://"):
                 from videosplitter.io.url_downloader import download
+
                 local = download(src, dest_dir=self.state.output_config.output_dir)
                 src = str(local)
             info = get_video_info(src)
         except Exception as exc:
-            err.update(f"Failed to load: {exc}")
+            err.update(t("input.load_failed", error=exc))
             return
         self.state.source_path = src
         self.state.source_info = info
@@ -79,4 +81,5 @@ class InputSourceScreen(Screen[None]):
 
     def action_next(self) -> None:
         from videosplitter.ui.screens.mode_select import ModeSelectScreen
+
         self.app.push_screen(ModeSelectScreen(self.state))

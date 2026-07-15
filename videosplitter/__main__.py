@@ -4,13 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from videosplitter import __version__
-
-
-def main() -> int:
-    """Print version and exit. TUI launch happens via app.main in Task 8."""
-    print(f"VideoSplitter {__version__}")
-    return 0
+from videosplitter.app import main
 
 
 if __name__ == "__main__":

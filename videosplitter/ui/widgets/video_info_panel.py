@@ -8,6 +8,7 @@ from textual.containers import Vertical
 from textual.widgets import Static
 
 from videosplitter.models import VideoInfo
+from videosplitter.ui.i18n import t
 
 
 class VideoInfoPanel(Vertical):
@@ -22,21 +23,21 @@ class VideoInfoPanel(Vertical):
     """
 
     def compose(self) -> ComposeResult:
-        yield Static("Video Information", id="info-title")
+        yield Static(t("info.title"), id="info-title")
         yield Static("", id="info-body")
 
     def update_info(self, info: VideoInfo | None) -> None:
         body = self.query_one("#info-body", Static)
         if info is None:
-            body.update(Text("No video loaded", style="dim"))
+            body.update(Text(t("info.no_video"), style="dim"))
             return
         text = Text()
-        text.append(f"Path:      {info.path}\n", style="bold")
-        text.append(f"Duration:  {info.duration}\n")
-        text.append(f"Size:      {info.width}x{info.height}\n")
-        text.append(f"FPS:       {info.fps:.2f}\n")
-        text.append(f"Codec:     {info.codec}\n")
-        text.append(f"Container: {info.container}\n")
-        text.append(f"Bitrate:   {info.bitrate // 1000} kbps\n")
-        text.append(f"Audio:     {'yes' if info.has_audio else 'no'}\n")
+        text.append(f"{t('info.path')}      {info.path}\n", style="bold")
+        text.append(f"{t('info.duration')}  {info.duration}\n")
+        text.append(f"{t('info.size')}      {info.width}x{info.height}\n")
+        text.append(f"{t('info.fps')}       {info.fps:.2f}\n")
+        text.append(f"{t('info.codec')}     {info.codec}\n")
+        text.append(f"{t('info.container')} {info.container}\n")
+        text.append(f"{t('info.bitrate')}   {info.bitrate // 1000} {t('info.kbps')}\n")
+        text.append(f"{t('info.audio')}     {t('info.yes') if info.has_audio else t('info.no')}\n")
         body.update(text)

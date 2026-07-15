@@ -35,11 +35,16 @@ thirdparty/*.exe
 thirdparty/ffmpeg
 thirdparty/ffprobe
 
-# Test artifacts
-tests/artifacts/
-*.mp4
-!docs/**/*.mp4
-
 # OS
 .DS_Store
 Thumbs.db
+
+# Project artifacts
+output/
+output.zip
+*.mp4
+!docs/**/*.mp4
+
+# Agent / tool metadata
+.omo/
+.codegraph/
